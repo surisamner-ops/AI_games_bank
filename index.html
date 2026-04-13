@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎮 Juliya's English Games Bank</title>
+  
+  <!-- Disney-style fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* ===== BASE ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Fredoka', 'Comic Neue', cursive, sans-serif;
+      background: linear-gradient(to bottom, #0a0a2a 0%, #1a1a4a 50%, #0f0f3a 100%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ===== STARS ===== */
+    .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .star {
+      position: absolute; background: #fff; border-radius: 50%;
+      animation: twinkle var(--duration, 3s) ease-in-out infinite;
+      opacity: var(--opacity, 0.8);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: var(--opacity, 0.8); transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    .shooting-star {
+      position: absolute; width: 4px; height: 4px; background: #fff;
+      border-radius: 50%; box-shadow: 0 0 10px 2px rgba(255,255,255,0.8);
+      animation: shoot 3s linear infinite; opacity: 0;
+    }
+    @keyframes shoot {
+      0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+      20% { opacity: 1; }
+      100% { transform: translate(300px,300px) rotate(45deg); opacity: 0; }
+    }
+
+    /* ===== CASTLE & FAIRY ===== */
+    .castle-icon {
+      position: fixed; top: 20px; right: 20px; font-size: 2.5rem;
+      color: #ffd700; text-shadow: 0 0 15px rgba(255,215,0,0.8);
+      z-index: 100; animation: float 3s ease-in-out infinite; cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .castle-icon:hover { transform: scale(1.2) rotate(5deg); }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+    .fairy {
+      position: fixed; bottom: 30px; left: 30px; font-size: 3rem; z-index: 100;
+      animation: fairyFly 8s ease-in-out infinite;
+      filter: drop-shadow(0 0 10px rgba(255,182,193,0.9));
+    }
+    @keyframes fairyFly {
+      0%,100%{transform:translate(0,0) rotate(0deg)}
+      25%{transform:translate(20px,-30px) rotate(5deg)}
+      50%{transform:translate(10px,-15px) rotate(-3deg)}
+      75%{transform:translate(-15px,-25px) rotate(3deg)}
+    }
+    .fairy::after {
+      content:''; position:absolute; width:40px; height:40px;
+      background:radial-gradient(circle,rgba(255,182,193,0.6) 0%,transparent 70%);
+      border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%);
+      animation:glow 1.5s ease-in-out infinite alternate; z-index:-1;
+    }
+    @keyframes glow { from{opacity:0.6;transform:translate(-50%,-50%) scale(1)} to{opacity:1;transform:translate(-50%,-50%) scale(1.3)} }
+
+    /* ===== HEADER ===== */
+    header { text-align:center; padding:40px 20px 20px; position:relative; z-index:10; }
+    header h1 {
+      font-size:2.8rem; margin-bottom:10px; color:#ffd700;
+      text-shadow:0 0 20px rgba(255,215,0,0.7); letter-spacing:2px;
+    }
+    header p { font-size:1.3rem; color:#e0e0ff; max-width:600px; margin:0 auto; }
+
+    /* ===== GAMES GRID ===== */
+    .games-container {
+      max-width:1200px; margin:30px auto; padding:0 20px;
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+      gap:30px; position:relative; z-index:10;
+    }
+
+    /* ===== GAME CARD ===== */
+    .game-card {
+      background:linear-gradient(145deg,rgba(30,30,70,0.9),rgba(20,20,50,0.95));
+      border-radius:20px; overflow:hidden;
+      box-shadow:0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(138,43,226,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+      transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+      border:2px solid transparent; background-clip:padding-box; position:relative;
+    }
+    .game-card::before {
+      content:''; position:absolute; top:-2px; left:-2px; right:-2px; bottom:-2px;
+      background:linear-gradient(45deg,#ff6b6b,#ffd93d,#6bcfff,#b967ff,#ff6b6b);
+      background-size:400%; border-radius:22px; z-index:-1;
+      animation:gradientBorder 8s linear infinite; opacity:0; transition:opacity 0.3s;
+    }
+    .game-card:hover::before { opacity:1; }
+    .game-card:hover {
+      transform:translateY(-10px) scale(1.02);
+      box-shadow:0 20px 40px rgba(0,0,0,0.6), 0 0 30px rgba(138,43,226,0.5);
+    }
+    @keyframes gradientBorder {
+      0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+    }
+
+    /* ===== CARD IMAGE - PNG OPTIMIZED ===== */
+    .card-image {
+      height:180px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(138,43,226,0.3) 0%, transparent 50%),
+        radial-gradient(circle at 70% 70%, rgba(255,105,180,0.2) 0%, transparent 50%),
+        linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display:flex; align-items:center; justify-content:center;
+      position:relative; overflow:hidden;
+    }
+    .card-image img {
+      width:100%; height:100%; object-fit:cover; object-position:center;
+      transition:transform 0.4s ease; display:block;
+      /* Тень для PNG с прозрачным фоном */
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
+    }
+    .card-image:hover img { transform:scale(1.05); }
+    .card-image .placeholder {
+      font-size:3.5rem; color:rgba(255,255,255,0.8);
+      text-shadow:0 2px 10px rgba(0,0,0,0.3);
+    }
+    .card-image::after {
+      content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+      background:radial-gradient(circle,rgba(255,255,255,0.15) 0%,transparent 70%);
+      animation:shimmer 3s infinite; pointer-events:none;
+    }
+    @keyframes shimmer {
+      0%{transform:translateX(-100%) rotate(0deg)} 100%{transform:translateX(100%) rotate(0deg)}
+    }
+
+    .card-content { padding:20px; }
+    .card-title { font-size:1.5rem; margin-bottom:12px; color:#ffd700; font-weight:700; }
+    .card-desc { font-size:1rem; color:#c5c5ff; line-height:1.5; margin-bottom:20px; min-height:60px; }
+
+    /* ===== PLAY BUTTON ===== */
+    .play-btn {
+      display:inline-flex; align-items:center; gap:10px;
+      padding:12px 28px; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      color:#fff; border:none; border-radius:50px; font-size:1.1rem; font-weight:600;
+      font-family:inherit; cursor:pointer; transition:all 0.3s ease; text-decoration:none;
+      box-shadow:0 5px 20px rgba(102,126,234,0.4); position:relative; overflow:hidden;
+    }
+    .play-btn::before {
+      content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);
+      transition:left 0.5s;
+    }
+    .play-btn:hover::before { left:100%; }
+    .play-btn:hover {
+      transform:translateY(-3px);
+      box-shadow:0 8px 30px rgba(102,126,234,0.7);
+      background:linear-gradient(135deg,#764ba2 0%,#667eea 100%);
+    }
+    .play-btn:active { transform:translateY(-1px); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align:center; padding:30px 20px; color:#aaa; font-size:0.95rem;
+      position:relative; z-index:10; margin-top:20px;
+    }
+    footer a { color:#ffd700; text-decoration:none; }
+    footer a:hover { text-decoration:underline; }
+
+    /* ===== RESPONSIVE ===== */
+    @media(max-width:768px) {
+      header h1{font-size:2.2rem} header p{font-size:1.1rem}
+      .games-container{grid-template-columns:1fr; padding:0 15px}
+      .castle-icon{font-size:2rem; top:15px; right:15px}
+      .fairy{font-size:2.5rem; bottom:20px; left:20px}
+    }
+    @media(max-width:480px) {
+      header h1{font-size:1.8rem} .card-title{font-size:1.3rem}
+      .play-btn{padding:10px 24px; font-size:1rem} .card-image{height:160px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Stars -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Castle & Fairy -->
+  <div class="castle-icon" title="🏰 Juliya's Magic Castle"><i class="fas fa-castle"></i></div>
+  <div class="fairy" title="✨ Magic Fairy"><i class="fas fa-sparkles"></i></div>
+
+  <!-- Header -->
+  <header>
+    <h1>🎮 Juliya's English Games</h1>
+    <p>Learn English through fun & magical games! Click "Play" to start your adventure!</p>
+  </header>
+
+  <!-- Games Grid -->
+  <main class="games-container">
+
+    <!-- 🎮 Game 1: Memory Cards -->
+    <article class="game-card">
+      <div class="card-image">
+        <img src="images/memory-cards.png" alt="Memory Cards: Travel game screenshot" loading="lazy"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <i class="fas fa-memory placeholder" style="display:none;"></i>
+      </div>
+      <div class="card-content">
+        <h3 class="card-title">🧳 Memory Cards: Travel</h3>
+        <p class="card-desc">Train your vocabulary! Match travel-themed words with pictures. Perfect for A2-B1 learners.</p>
+        <a href="https://surisamner-ops.github.io/Memory_Cards_Travellling/" target="_blank" class="play-btn">
+          <i class="fas fa-play"></i> Play Now
+        </a>
+      </div>
+    </article>
+
+    <!-- 🎮 Game 2: Tic Tac Toe -->
+    <article class="game-card">
+      <div class="card-image">
+        <img src="images/tic-tac-toe.png" alt="Tic Tac Toe: English game screenshot" loading="lazy"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <i class="fas fa-xmark placeholder" style="display:none;"></i>
+      </div>
+      <div class="card-content">
+        <h3 class="card-title">❌ Tic Tac Toe: English</h3>
+        <p class="card-desc">Classic game with an English twist! Answer questions to place your X or O. Fun for all levels!</p>
+        <a href="https://surisamner-ops.github.io/Tic_Tac_Toe/" target="_blank" class="play-btn">
+          <i class="fas fa-play"></i> Play Now
+        </a>
+      </div>
+    </article>
+
+    <!-- 🎮 Game 3: Grammar Catcher -->
+    <article class="game-card">
+      <div class="card-image">
+        <img src="images/grammar-catcher.png" alt="Grammar Catcher game screenshot" loading="lazy"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <i class="fas fa-fish placeholder" style="display:none;"></i>
+      </div>
+      <div class="card-content">
+        <h3 class="card-title">✈️ Grammar Catcher</h3>
+        <p class="card-desc">Catch the right grammar! Travel the world while practicing tenses, prepositions & more.</p>
+        <a href="https://surisamner-ops.github.io/Travelling_Grammar_Catcher/" target="_blank" class="play-btn">
+          <i class="fas fa-play"></i> Play Now
+        </a>
+      </div>
+    </article>
+
+    <!-- 🎮 Game 4: Conditionals Rule (NEW) -->
+    <article class="game-card">
+      <div class="card-image">
+        <img src="images/conditionals-rule.png" alt="Conditionals Rule game screenshot" loading="lazy"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <i class="fas fa-brain placeholder" style="display:none;"></i>
+      </div>
+      <div class="card-content">
+        <h3 class="card-title">📚 Conditionals Rule</h3>
+        <p class="card-desc">Master English conditionals! Learn If-clauses through interactive challenges. Perfect for B1-B2 students.</p>
+        <a href="https://surisamner-ops.github.io/Conditionals_Rule/" target="_blank" class="play-btn">
+          <i class="fas fa-play"></i> Play Now
+        </a>
+      </div>
+    </article>
+
+    <!-- 🎮 Game 5: Christmas Vibe (NEW) -->
+    <article class="game-card">
+      <div class="card-image">
+        <img src="images/christmas-vibe.png" alt="Christmas Vibe: English game screenshot" loading="lazy"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <i class="fas fa-gift placeholder" style="display:none;"></i>
+      </div>
+      <div class="card-content">
+        <h3 class="card-title">🎄 Christmas Vibe: English</h3>
+        <p class="card-desc">Celebrate holidays while learning! Festive vocabulary, grammar & fun tasks for all levels. Perfect for December lessons!</p>
+        <a href="https://surisamner-ops.github.io/Christmas_Vibe/" target="_blank" class="play-btn">
+          <i class="fas fa-play"></i> Play Now
+        </a>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>✨ Made with <i class="fas fa-heart" style="color:#ff6b6b"></i> by Juliya Magic Teacher</p>
+    <p>📧 suri_samner@mail.ru | 📱 +7 916 060-10-11</p>
+    <p><a href="https://surisamner-ops.github.io/JuliMagicTeacher/" target="_blank">← Back to Main Site</a></p>
+  </footer>
+
+  <script>
+    // ===== STARS GENERATOR =====
+    function createStars() {
+      const container = document.getElementById('stars');
+      const count = window.innerWidth > 768 ? 150 : 80;
+      for(let i=0; i<count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random()*100 + '%';
+        star.style.top = Math.random()*100 + '%';
+        star.style.width = star.style.height = (Math.random()*3+1) + 'px';
+        star.style.setProperty('--duration', (Math.random()*3+2)+'s');
+        star.style.setProperty('--opacity', (Math.random()*0.5+0.3));
+        star.style.animationDelay = (Math.random()*2)+'s';
+        container.appendChild(star);
+      }
+      setInterval(() => { if(Math.random()>0.7) createShootingStar(); }, 2000);
+    }
+    function createShootingStar() {
+      const container = document.getElementById('stars');
+      const star = document.createElement('div');
+      star.className = 'shooting-star';
+      star.style.left = Math.random()*100 + '%';
+      star.style.top = Math.random()*30 + '%';
+      container.appendChild(star);
+      setTimeout(() => star.remove(), 3000);
+    }
+
+    // ===== INTERACTIONS =====
+    document.querySelector('.fairy')?.addEventListener('click', function() {
+      this.style.animation = 'none';
+      setTimeout(() => this.style.animation = 'fairyFly 8s ease-in-out infinite', 10);
+    });
+    document.querySelector('.castle-icon')?.addEventListener('click', function() {
+      this.style.animation = 'none';
+      setTimeout(() => {
+        this.style.animation = 'float 3s ease-in-out infinite';
+        alert('🏰 Welcome to Juliya\'s Magic Castle of Learning! ✨');
+      }, 10);
+    });
+
+    // ===== PLAY BUTTON RIPPLE =====
+    document.querySelectorAll('.play-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const ripple = document.createElement('span');
+        ripple.style.cssText = `
+          position:absolute; width:20px; height:20px;
+          background:rgba(255,255,255,0.6); border-radius:50%;
+          transform:scale(0); animation:ripple 0.6s ease-out forwards; pointer-events:none;
+        `;
+        this.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+      });
+    });
+    const style = document.createElement('style');
+    style.textContent = '@keyframes ripple{to{transform:scale(4);opacity:0}}';
+    document.head.appendChild(style);
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', createStars);
+  </script>
+</body>
+</html>
